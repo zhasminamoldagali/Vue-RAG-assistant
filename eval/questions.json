@@ -1,0 +1,17 @@
+[
+  {"question": "How do computed properties cache their results?", "expected_files": ["guide/essentials/computed.md"]},
+  {"question": "Как работает computed и чем он отличается от метода?", "expected_files": ["guide/essentials/computed.md"]},
+  {"question": "What is the difference between ref and reactive?", "expected_files": ["guide/essentials/reactivity-fundamentals.md", "api/reactivity-core.md"]},
+  {"question": "Как передать данные из родительского компонента в дочерний через props?", "expected_files": ["guide/components/props.md"]},
+  {"question": "How to emit a custom event from a child component?", "expected_files": ["guide/components/events.md"]},
+  {"question": "How to use defineModel for v-model on a component?", "expected_files": ["guide/components/v-model.md", "api/sfc-script-setup.md"]},
+  {"question": "Что такое слоты и как работают именованные слоты?", "expected_files": ["guide/components/slots.md"]},
+  {"question": "watch vs watchEffect difference", "expected_files": ["guide/essentials/watchers.md", "api/reactivity-core.md"]},
+  {"question": "Как создать composable для переиспользования логики?", "expected_files": ["guide/reusability/composables.md"]},
+  {"question": "provide inject dependency injection deep component tree", "expected_files": ["guide/components/provide-inject.md", "api/composition-api-dependency-injection.md"]},
+  {"question": "What does v-memo do?", "expected_files": ["api/built-in-directives.md", "guide/best-practices/performance.md"]},
+  {"question": "How do I render a component into a different DOM node with Teleport?", "expected_files": ["guide/built-ins/teleport.md", "api/built-in-components.md"]},
+  {"question": "Как кешировать неактивные компоненты при переключении?", "expected_files": ["guide/built-ins/keep-alive.md", "api/built-in-components.md"]},
+  {"question": "lifecycle hook onMounted when is it called", "expected_files": ["guide/essentials/lifecycle.md", "api/composition-api-lifecycle.md"]},
+  {"question": "How to avoid XSS when rendering user HTML with v-html?", "expected_files": ["guide/best-practices/security.md", "api/built-in-directives.md"]}
+]
