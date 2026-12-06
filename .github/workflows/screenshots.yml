@@ -2,6 +2,8 @@ name: Capture app screenshots
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: write
