@@ -81,6 +81,21 @@ Start the application with `python rag_vue.py serve` and open [http://127.0.0.1:
 
 The interface provides three modes:
 
+### Application screenshots
+
+**Home page**
+
+![Vue.js RAG assistant home page](docs/screenshots/01-home.png)
+
+**Agent answer with documentation sources and tool-call trace**
+
+![Agent answer](docs/screenshots/02-agent-answer.png)
+
+**Hybrid documentation search**
+
+![Hybrid search results](docs/screenshots/03-hybrid-search.png)
+
+
 - **Agent answer** — ask a question and let the LLM agent decide which documentation tools to use.
 - **Search only** — retrieve relevant passages using hybrid, semantic, or keyword search.
 - **Documentation tree** — explore the documentation hierarchy.
