@@ -1,82 +1,142 @@
 # Vue.js Documentation RAG Assistant
 
-A retrieval-augmented generation (RAG) assistant that searches the Vue.js documentation and answers questions with source-grounded references. It combines a command-line interface, a FastAPI backend, and a lightweight browser interface.
+[![Python tests](https://github.com/zhasminamoldagali/Vue-RAG-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/zhasminamoldagali/Vue-RAG-assistant/actions/workflows/tests.yml)
 
-## Key features
+A retrieval-augmented generation (RAG) assistant for exploring the official Vue.js documentation. It combines hybrid retrieval (BM25 + multilingual embeddings), Qdrant vector search, and an LLM agent that can navigate documentation and provide answers grounded in source sections.
 
-- **Hybrid retrieval:** BM25 keyword search and multilingual `multilingual-e5-large` embeddings.
+The project includes a command-line interface, a FastAPI backend, and a lightweight Russian-language web interface.
+
+## What it does
+
+Ask a question in English or Russian, retrieve relevant Vue.js documentation passages, and inspect the source sections used to build an answer.
+
+**Example questions**
+- `How do computed properties work?`
+- `В чём разница между ref и reactive?`
+- `How can a child component emit a custom event?`
+
+## Features
+
+- **Hybrid retrieval:** BM25 keyword search + multilingual `multilingual-e5-large` embeddings.
 - **Vector search:** Qdrant with cosine similarity.
-- **Rank fusion:** Reciprocal Rank Fusion (RRF) combines semantic and keyword results.
-- **Tool-using agent:** an LLM accesses documentation through seven structured tools.
-- **Documentation navigation:** browse the documentation tree, search section titles, and retrieve full sections.
-- **Web interface and API:** ask questions, inspect retrieved sources, and view tool-call traces.
-- **Evaluation set:** 15 English and Russian questions for retrieval evaluation.
-- **Tests:** automated tests are included under `tests/`.
+- **Rank fusion:** Reciprocal Rank Fusion (RRF) combines semantic and keyword rankings.
+- **Tool-using agent:** an LLM can call seven structured documentation tools to search, navigate, and retrieve context.
+- **Documentation navigation:** browse the documentation tree, search section titles, retrieve complete sections, or expand a result by line range.
+- **Source-grounded answers:** responses include references to the documentation passages used by the application.
+- **Web interface and API:** ask questions, run retrieval-only searches, inspect tool-call traces, and browse documentation.
+- **Evaluation set:** 15 English and Russian questions with expected documentation pages.
+- **Automated tests:** pytest suite runs through GitHub Actions on pushes and pull requests to `main`.
 
 ## Architecture
 
 ```text
-Vue.js Markdown documentation
-          |
-          v
-Document parser -> section tree -> metadata-aware chunks
-          |                         |
-          v                         v
-  multilingual embeddings         BM25
-          |                         |
-          v                         v
-        Qdrant                 keyword results
-          \                         /
-           \\                       /
-            Reciprocal Rank Fusion
-                     |
-                     v
-           LLM agent + 7 tools
-                     |
-                     v
-        Answer with documentation sources
+Official Vue.js Markdown documentation
+                 |
+                 v
+       Markdown parser / DocStore
+                 |
+                 v
+     Structure-aware chunks + metadata
+           /                 \
+          v                   v
+ Multilingual embeddings     BM25 index
+          |                   |
+          v                   |
+        Qdrant                 |
+          \                   /
+           \                 /
+          Reciprocal Rank Fusion
+                  |
+                  v
+          Retrieved passages
+                  |
+                  v
+          LLM agent + tools
+                  |
+                  v
+     Answer with documentation sources
 ```
+
+Each chunk keeps metadata such as its file path, line range, section identifier, heading path, and documentation URL. This allows the application to connect retrieved text back to its original section.
+
+For implementation decisions and the detailed design rationale, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Agent tools
+
+The agent has access to seven tools:
+
+| Tool | Purpose |
+|---|---|
+| `search_documentation` | Retrieve relevant documentation chunks |
+| `get_documentation_tree` | Explore the documentation hierarchy |
+| `get_section_contents` | List child sections of a documentation node |
+| `search_documentation_sections` | Find pages and sections by title or summary |
+| `get_file_content` | Read a documentation file |
+| `get_content_by_lines` | Expand context around a specific line range |
+| `get_section_content` | Retrieve the full text of a section |
+
+## Web interface
+
+Start the application with `python rag_vue.py serve` and open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+
+The interface provides three modes:
+
+- **Agent answer** — ask a question and let the LLM agent decide which documentation tools to use.
+- **Search only** — retrieve relevant passages using hybrid, semantic, or keyword search.
+- **Documentation tree** — explore the documentation hierarchy.
+
+The API also exposes endpoints for status, questions, search, sections, and the documentation tree.
 
 ## Technology stack
 
-- Python
-- FastAPI
-- Qdrant
-- BM25 retrieval
-- `multilingual-e5-large` embeddings
-- OpenRouter-compatible chat and embedding APIs
-- pytest
+- **Language:** Python
+- **Backend:** FastAPI, Uvicorn
+- **Retrieval:** BM25, multilingual `multilingual-e5-large` embeddings, Reciprocal Rank Fusion
+- **Vector database:** Qdrant
+- **LLM / API:** OpenRouter-compatible chat and embedding APIs
+- **Testing:** pytest, httpx
 
 ## Requirements
 
 - Python 3.10+
-- An OpenRouter API key for semantic retrieval and agent responses
-- Qdrant server (optional; local fallback storage is supported)
+- An OpenRouter API key for embeddings and LLM-powered agent responses
+- Qdrant server for persistent vector search (a local Qdrant path can also be configured)
+
+## Installation
+
+```bash
+git clone https://github.com/zhasminamoldagali/Vue-RAG-assistant.git
+cd Vue-RAG-assistant
+
+python -m venv .venv
+```
+
+Activate the environment:
+
+```bash
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
+```
 
 Install dependencies:
 
 ```bash
-python -m venv .venv
-# Windows
-.venv\\Scripts\\activate
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ## Configuration
 
-Set the API key as an environment variable.
+Set your OpenRouter API key as an environment variable.
 
-PowerShell:
-
+**Windows PowerShell**
 ```powershell
 $env:OPENROUTER_API_KEY="your-key"
 ```
 
-macOS / Linux:
-
+**macOS / Linux**
 ```bash
 export OPENROUTER_API_KEY="your-key"
 ```
@@ -94,19 +154,23 @@ Optional settings:
 
 ## Quick start
 
-Fetch the Vue.js documentation:
+### 1. Fetch the Vue.js documentation
 
 ```bash
 python rag_vue.py fetch
 ```
 
-Build the retrieval index:
+### 2. Build the retrieval index
 
 ```bash
 python rag_vue.py index
 ```
 
-Ask a question:
+Start Qdrant before indexing if you use the default server configuration. Alternatively, configure a local Qdrant path.
+
+### 3. Ask a question
+
+Search the documentation:
 
 ```bash
 python rag_vue.py ask "How do computed properties work?"
@@ -124,8 +188,6 @@ Start the web application:
 python rag_vue.py serve
 ```
 
-Open `http://127.0.0.1:8000`.
-
 Additional commands:
 
 ```bash
@@ -134,17 +196,36 @@ python rag_vue.py section guide/essentials/computed.md
 python rag_vue.py eval
 ```
 
-The keyword retrieval mode can work without an API key. Semantic retrieval and LLM-powered agent responses require the configured API key. See the CLI help and source code for available retrieval modes.
+Keyword retrieval can work without an API key. Semantic retrieval and LLM-powered agent responses require the configured OpenRouter API key.
 
-## Tests
+## API endpoints
 
-Run:
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/status` | Index and feature status |
+| `POST` | `/api/ask` | Agent answer with tool-call trace and sources |
+| `POST` | `/api/search` | Retrieve top-k documentation passages |
+| `GET` | `/api/section?id=...` | Retrieve a documentation section |
+| `GET` | `/api/tree?root=...&depth=...` | Browse the documentation tree |
+| `GET` | `/api/sections?q=...` | Search section titles and summaries |
+
+FastAPI's interactive API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) while the server is running.
+
+## Evaluation and tests
+
+The evaluation dataset is stored in [`eval/questions.json`](eval/questions.json). It contains 15 questions in English and Russian with expected documentation files. Run the retrieval evaluation with:
 
 ```bash
-pytest
+python rag_vue.py eval
 ```
 
-The test suite is located in `tests/`. The evaluation questions are in `eval/questions.json`.
+Run the automated test suite with:
+
+```bash
+python -m pytest -q
+```
+
+GitHub Actions runs the tests automatically on pushes and pull requests targeting `main`. See the [workflow](.github/workflows/tests.yml) and [latest runs](https://github.com/zhasminamoldagali/Vue-RAG-assistant/actions).
 
 ## Repository structure
 
@@ -160,6 +241,7 @@ The test suite is located in `tests/`. The evaluation questions are in `eval/que
 │   ├── web.py
 │   └── static/
 ├── eval/
+│   └── questions.json
 ├── tests/
 ├── ARCHITECTURE.md
 └── requirements.txt
@@ -167,4 +249,4 @@ The test suite is located in `tests/`. The evaluation questions are in `eval/que
 
 ## Project scope
 
-This project focuses on documentation retrieval, tool orchestration, and grounded question answering. It is an independent implementation and is not affiliated with or endorsed by the Vue.js project.
+This is an independent educational implementation focused on documentation retrieval, tool orchestration, and source-grounded question answering. It is not affiliated with or endorsed by the Vue.js project.
