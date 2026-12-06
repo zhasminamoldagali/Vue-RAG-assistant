@@ -100,7 +100,9 @@ jobs:
                   await page.locator("#q").fill("computed properties")
                   await page.locator("#mode").select_option("hybrid")
                   await page.locator("#go").click()
-                  await page.wait_for_function("document.querySelector('#out h2.sec')?.innerText.includes('Поиск')", timeout=60000)
+                  await page.wait_for_function("!document.querySelector('#go').disabled", timeout=120000)
+                  await page.wait_for_timeout(1500)
+                  print("Search view:", (await page.locator("#out").inner_text())[:1200])
                   await page.screenshot(path="docs/screenshots/03-hybrid-search.png", full_page=True)
                   await browser.close()
 
