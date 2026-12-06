@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue.js Docs RAG</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ассистент по документации Vue.js</h1>
+    <p id="status">Загрузка…</p>
+  </header>
+
+  <form id="f">
+    <textarea id="q" placeholder="Задайте вопрос о Vue.js, например: чем ref отличается от reactive?"></textarea>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Режим">
+        <button type="button" data-kind="ask" aria-pressed="true">Ответ агента</button>
+        <button type="button" data-kind="search" aria-pressed="false">Только поиск</button>
+        <button type="button" data-kind="tree" aria-pressed="false">Дерево</button>
+      </div>
+      <select id="mode" title="Режим поиска" hidden>
+        <option value="hybrid">гибридный</option>
+        <option value="semantic">по смыслу</option>
+        <option value="keyword">по ключевым словам</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="go" id="go" type="submit">Спросить</button>
+    </div>
+  </form>
+  <div class="examples" id="examples"></div>
+
+  <div id="out"></div>
+</main>
+
+<dialog id="dlg">
+  <div class="head"><b id="dlg-title"></b><a id="dlg-link" target="_blank" rel="noopener">на сайте Vue ↗</a>
+    <button class="linkbtn" id="dlg-close" type="button">Закрыть</button></div>
+  <pre id="dlg-body"></pre>
+</dialog>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
